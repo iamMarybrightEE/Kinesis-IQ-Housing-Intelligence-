@@ -1,0 +1,30 @@
+# Python
+__pycache__/
+*.pyc
+.venv/
+.pytest_cache/
+
+# Data: downloaded sources, reference files and the local database are
+# rebuilt by the pipelines and must not be committed. The raw LTB CSV
+# contains personal names.
+data/
+*.sqlite
+*.part
+
+# Run logs are regenerated on every run
+reports/run_logs/
+
+# OS / editors
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+~$*.docx
+
+# Secrets and stray local files anywhere in the tree
+.env
+.env.*
+*.log
+*.sqlite-wal
+*.sqlite-shm
+*.sqlite-journal
