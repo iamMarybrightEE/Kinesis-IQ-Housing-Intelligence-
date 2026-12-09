@@ -520,8 +520,8 @@ export default function App() {
         {tab === "forecast" && (fc.data ? (
           <>
             <div className="stats">
-              <Stat label="most accurate method" value="8-week avg" foot={`error ${fc.data.eviction.backtest.scores.last8.mae} orders per ward`} />
-              <Stat label="machine learning" value="Not used" foot={`error ${fc.data.eviction.backtest.scores.gbm.mae}, worse than the average`} />
+              <Stat label="method in use" value="8-week avg" foot={`error ${fc.data.eviction.backtest.scores.last8.mae} orders per ward`} />
+              <Stat label="best learned: ensemble" value="Not adopted" foot={`error ${fc.data.eviction.backtest.scores.ensemble.mae}, under the 5% gain required`} />
               <Stat label="skill at warning of spikes" value={fmt(fc.data.eviction.backtest.spike.skill_vs_climatology, 2)} foot="0 or less means none" />
               <Stat label="of 80% ranges held" value={pct(fc.data.eviction.backtest.interval_80_coverage)} foot="target 80%" />
             </div>
@@ -540,7 +540,7 @@ export default function App() {
               <Card title="Which method predicts best" name="forecast_backtest">
                 <HBarChart rows={Object.entries(fc.data.eviction.backtest.scores).map(([k, v]) => ({
                   label: { last4: "Last 4 weeks", last8: "8-week average", wardmean: "Ward average",
-                    nbglm: "Negative binomial", gbm: "Gradient boosting (ML)" }[k], v: v.mae,
+                    nbglm: "Negative binomial", gbm: "Gradient boosting (ML)", ensemble: "Ensemble (weighted)" }[k], v: v.mae,
                   tip: `RMSE ${v.rmse} · ${v.mape_pct}% average error` })).sort((a, b) => a.v - b.v)}
                   valueKey="v" labelKey="label" digits={2} note="Average error, orders per ward per 4 weeks (lower is better)" />
                 <Info>{fc.data.eviction.backtest.predictions} back-tested forecasts. {fc.data.ml_decision}</Info>
