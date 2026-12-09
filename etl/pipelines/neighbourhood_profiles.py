@@ -44,6 +44,23 @@ VARIABLES: dict[str, tuple[str | None, str]] = {
     "recentimmigrants": ("Total - Immigrant status and period of immigration", "2016 to 2021"),
     "visibleminority":  ("Total - Visible minority", "Total visible minority population"),
     "unemployment":     (None, "Unemployment rate"),
+    # Added 2026-11-29 (partner feedback: test more profile breakdowns against the LTB
+    # events). All counts except rentcost, which is a median like medianincome.
+    "young":            ("Total - Age groups of the population", "20 to 24 years"),
+    "dwellings":        (None, "Total - Occupied private dwellings by structural type"),
+    "highrise":         ("Total - Occupied private dwellings by structural type", "Apartment in a building that has five or more storeys"),
+    "oneperson":        ("Total - Private households by household size", "One-person households"),
+    "crowded":          ("Total - Private households by housing suitability", "Not suitable"),
+    "oldbuild":         ("Total - Occupied private dwellings by period of construction", "1960 or before"),
+    "midbuild":         ("Total - Occupied private dwellings by period of construction", "1961 to 1980"),
+    "repairs":          ("Total - Occupied private dwellings by dwelling condition", "Major repairs needed"),
+    "rentcost":         (None, "Median monthly shelter costs for rented dwellings"),
+    "nolanguage":       ("Total - Knowledge of official languages", "Neither English nor French"),
+    "indigenous":       ("Total - Indigenous identity", "Indigenous identity"),
+    "nonpermanent":     ("Total - Immigrant status and period of immigration", "Non-permanent residents"),
+    "refugees":         ("Total - Admission category and applicant type", "Refugees"),
+    "black":            ("Total - Visible minority", "Black"),
+    "nodegree":         ("Total - Highest certificate, diploma or degree for the population aged 15", "No certificate, diploma or degree"),
 }
 
 

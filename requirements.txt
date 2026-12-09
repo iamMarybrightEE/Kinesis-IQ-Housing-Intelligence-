@@ -4,3 +4,17 @@ numpy>=1.26
 openpyxl>=3.1
 tzdata>=2024.1   # time-zone data for zoneinfo; Windows has none built in
 pytest>=8.0
+# Phase 2 (NLP, analysis, dashboard API)
+pypdf>=7.0
+pandas>=2.2
+scipy>=1.13
+statsmodels>=0.14
+scikit-learn>=1.5
+fastapi>=0.110
+uvicorn[standard]>=0.30
+httpx>=0.27
+spacy>=3.8         # etl/redact.py PII masking; then: python -m spacy download en_core_web_sm
+# Optional OCR for the 494 scanned orders (etl/ocr.py); also needs the Tesseract binary
+pypdfium2>=4.30
+pytesseract>=0.3.13
+pillow>=10.0

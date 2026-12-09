@@ -1,0 +1,22 @@
+{
+  "name": "kinesisiq-pod1-dashboard",
+  "private": true,
+  "version": "1.0.0",
+  "type": "module",
+  "description": "Pod 1 story dashboard. A consumption layer only: every number comes from the Pod 1 API (api/app.py).",
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build",
+    "preview": "vite preview"
+  },
+  "dependencies": {
+    "d3-geo": "3.1.1",
+    "html-to-image": "1.11.11",
+    "react": "18.3.1",
+    "react-dom": "18.3.1"
+  },
+  "devDependencies": {
+    "@vitejs/plugin-react": "4.3.4",
+    "vite": "5.4.11"
+  }
+}
