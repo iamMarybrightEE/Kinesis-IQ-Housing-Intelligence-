@@ -13,6 +13,9 @@ before the forecast origin; never on the future):
     nbglm        negative binomial GLM pooled over wards: log(last 4 wk), log(last 12 wk),
                  vulnerability index, log renters (+ optional context signals)
     gbm          gradient boosting with Poisson loss on the same inputs (the ML candidate)
+    ensemble     weighted average of the five above; each method's weight is 1 / its mean absolute
+                 error on earlier origins only (targets that had ended by the forecast origin), so the
+                 weights never use the future. Equal weights until an earlier origin can be scored.
 
 The brief allows ML only with a business reason and only if it predicts better than
 standard statistics. gbm is kept in the results only to show whether it does.
@@ -125,7 +128,8 @@ def backtest(df: pd.DataFrame, ctx_cols: list[str] | None = None, first_origin: 
                           "lo80": float(dist.ppf(0.1)), "hi80": float(dist.ppf(0.9)),
                           "p_spike": float(dist.sf(thresh - 1))})
     P = pd.DataFrame(preds)
-    methods = ["last4", "last8", "wardmean", "nbglm", "gbm"]
+    P, weights = add_ensemble(P)
+    methods = ["last4", "last8", "wardmean", "nbglm", "gbm", "ensemble"]
     scores = {}
     for m in methods:
         err = P[m] - P["actual"]
@@ -144,12 +148,39 @@ def backtest(df: pd.DataFrame, ctx_cols: list[str] | None = None, first_origin: 
             "scores": scores, "best_baseline": best_base,
             "nbglm_vs_best_baseline": {"mean_abs_error_difference": round(float(d.mean()), 2),
                                        "wilcoxon_p_by_origin": None if wil is None else round(float(wil.pvalue), 4)},
+            "ensemble_weights_last_origin": weights,
             "interval_80_coverage": round(coverage, 3),
             "spike": {"definition": f"next {HORIZON} weeks >= {SPIKE:.2f} x own pace over previous 12 weeks",
                       "base_rate": round(base_rate, 3), "brier_nbglm": round(brier, 4),
                       "brier_climatology": round(brier_clim, 4),
                       "skill_vs_climatology": round(1 - brier / brier_clim, 3) if brier_clim else None},
             "_P": P}
+
+
+MEMBERS = ["last4", "last8", "wardmean", "nbglm", "gbm"]
+
+
+def add_ensemble(P: pd.DataFrame) -> tuple[pd.DataFrame, dict]:
+    """Inverse-error weighted ensemble of the five methods, with past-only weights.
+
+    At origin o, a method's weight is 1 / its MAE over the forecasts made at origins o' whose
+    4-week target had ended by o (o' + HORIZON <= o). Before any such origin exists, all methods
+    weigh the same."""
+    P = P.copy()
+    P["ensemble"] = np.nan
+    weights = {}
+    for o in sorted(P.origin.unique()):
+        past = P[P.origin + HORIZON <= o]
+        if past.empty:
+            w = {m: 1.0 for m in MEMBERS}
+        else:
+            w = {m: 1 / max(float((past[m] - past["actual"]).abs().mean()), 1e-6) for m in MEMBERS}
+        total = sum(w.values())
+        w = {m: v / total for m, v in w.items()}
+        rows = P.origin == o
+        P.loc[rows, "ensemble"] = sum(P.loc[rows, m] * w[m] for m in MEMBERS)
+        weights = {m: round(v, 3) for m, v in w.items()}
+    return P, weights
 
 
 def nowcast(df: pd.DataFrame, ctx_cols: list[str] | None = None) -> list[dict]:
@@ -194,13 +225,15 @@ def main(context: pd.DataFrame | None = None, ctx_cols: list[str] | None = None)
 
 def _ml_decision(bt: dict) -> str:
     s = bt["scores"]
-    learned = ("nbglm", "gbm")
+    learned = ("nbglm", "gbm", "ensemble")
     simple = ("last4", "last8", "wardmean")
     best_simple = min(simple, key=lambda m: s[m]["mae"])
     best_learned = min(learned, key=lambda m: s[m]["mae"])
     trained = (f"Two models were trained and validated on a rolling-origin back-test "
                f"({bt['predictions']} ward forecasts, no look-ahead): a negative-binomial GLM "
-               f"(MAE {s['nbglm']['mae']}) and gradient boosting (MAE {s['gbm']['mae']}). ")
+               f"(MAE {s['nbglm']['mae']}) and gradient boosting (MAE {s['gbm']['mae']}). An ensemble that "
+               f"weights all five methods by their past error (weights from earlier origins only) reached "
+               f"MAE {s['ensemble']['mae']}. ")
     if s[best_learned]["mae"] < s[best_simple]["mae"] * 0.95:
         return trained + (f"{best_learned} beats the best simple baseline ({best_simple}, MAE "
                           f"{s[best_simple]['mae']}) by more than 5%, so it is the forecaster used.")

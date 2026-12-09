@@ -217,3 +217,20 @@ def test_api_change_computes_the_percentage_so_the_dashboard_only_displays_it(mo
     args = dict(key="eviction", start="2026-05-01", end="2026-08-01", baseline_start="2026-01-01", baseline_end="2026-05-01")
     assert app.change(**args, per_day=True)["change_pct"] == 0.0         # 1 a day in both windows
     assert app.change(**args)["change_pct"] == round((92 / 120 - 1) * 100, 1)
+
+
+def test_ensemble_weights_use_only_forecasts_whose_targets_had_ended():
+    import pandas as pd
+    from analysis.forecast import HORIZON, MEMBERS, add_ensemble
+    rows = []
+    for o in (16, 17, 16 + HORIZON):
+        for m_err in [0]:
+            r = {"origin": o, "actual": 10.0}
+            r.update({m: 10.0 for m in MEMBERS})
+            r["gbm"] = 20.0 if o == 16 else 10.0    # gbm was badly wrong at the first origin only
+            rows.append(r)
+    P, w = add_ensemble(pd.DataFrame(rows))
+    first = P[P.origin == 16]["ensemble"].iloc[0]
+    assert first == sum([10, 10, 10, 10, 20]) / 5          # no past yet: equal weights
+    assert P[P.origin == 17]["ensemble"].iloc[0] == 10.0   # origin 16's target has not ended: still equal, all 10
+    assert w["gbm"] < min(w[m] for m in MEMBERS if m != "gbm")   # by the last origin gbm's past error counts
