@@ -30,6 +30,11 @@ CREATE INDEX IF NOT EXISTS idx_events_modality    ON events(modality);
 CREATE INDEX IF NOT EXISTS idx_events_site_id     ON events(site_id);
 CREATE INDEX IF NOT EXISTS idx_events_event_time  ON events(event_time);
 CREATE INDEX IF NOT EXISTS idx_events_ingested_at ON events(ingested_at);
+-- Composite indexes for measure windows (place + time within one source). Added for the
+-- dashboard API, which evaluates a measure for every ward or neighbourhood at once.
+CREATE INDEX IF NOT EXISTS idx_events_src_zone_time ON events(source, zone, event_time);
+CREATE INDEX IF NOT EXISTS idx_events_src_site_time ON events(source, site_id, event_time);
+CREATE INDEX IF NOT EXISTS idx_events_src_time      ON events(source, event_time);
 
 -- Resolver keys inside geo_json. Partial so rows without that key are omitted.
 -- (Postgres also has a GIN index on payload; SQLite has no equivalent.)

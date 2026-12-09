@@ -28,3 +28,23 @@ Thumbs.db
 *.sqlite-wal
 *.sqlite-shm
 *.sqlite-journal
+
+# Dashboard build artefacts
+dashboard/node_modules/
+dashboard/dist/
+
+# Assembled Hugging Face Space folder (contains the public database copy)
+deploy/space/
+
+
+# Document-building and deployment files stay local: reviewers get the finished
+# .docx/.pptx in reports/, and only what runs the project is tracked.
+reports/sources/
+reports/slides/
+reports/figures/
+reports/build_*.py
+deploy/
+
+# Local design-tool files
+.impeccable/
+PRODUCT.md
